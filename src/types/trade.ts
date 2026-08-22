@@ -4,6 +4,7 @@ export interface Trade {
   id: string
   created_at: string
   stock_name: string
+  ticker: string | null
   trade_date: string
   entry_price: number
   quantity: number | null
@@ -19,6 +20,7 @@ export interface Trade {
 
 export interface TradeFormData {
   stock_name: string
+  ticker: string
   trade_date: string
   entry_price: string
   quantity: string

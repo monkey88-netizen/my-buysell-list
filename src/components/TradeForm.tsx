@@ -12,6 +12,7 @@ interface TradeFormProps {
 
 const defaultForm: TradeFormData = {
   stock_name: '',
+  ticker: '',
   trade_date: new Date().toISOString().split('T')[0],
   entry_price: '',
   quantity: '',
@@ -31,6 +32,7 @@ export default function TradeForm({ initialData, mode }: TradeFormProps) {
     initialData
       ? {
           stock_name: initialData.stock_name,
+          ticker: initialData.ticker ?? '',
           trade_date: initialData.trade_date,
           entry_price: String(initialData.entry_price),
           quantity: String(initialData.quantity ?? ''),
@@ -63,6 +65,7 @@ export default function TradeForm({ initialData, mode }: TradeFormProps) {
 
     const payload = {
       stock_name: form.stock_name.trim(),
+      ticker: form.ticker.trim().toUpperCase() || null,
       trade_date: form.trade_date,
       entry_price: Number(form.entry_price),
       quantity: form.quantity ? Number(form.quantity) : null,
@@ -108,15 +111,29 @@ export default function TradeForm({ initialData, mode }: TradeFormProps) {
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 space-y-4">
         <h2 className="font-semibold text-gray-700 text-sm">기본 정보</h2>
 
-        <div>
-          <label className="label">종목명 *</label>
-          <input
-            className="input"
-            placeholder="예: 삼성전자, AAPL"
-            value={form.stock_name}
-            onChange={(e) => set('stock_name', e.target.value)}
-          />
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label">종목명 *</label>
+            <input
+              className="input"
+              placeholder="예: 삼성전자"
+              value={form.stock_name}
+              onChange={(e) => set('stock_name', e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="label">티커 (현재가 조회용)</label>
+            <input
+              className="input"
+              placeholder="예: 005930.KS"
+              value={form.ticker}
+              onChange={(e) => set('ticker', e.target.value)}
+            />
+          </div>
         </div>
+        <p className="text-xs text-gray-400 -mt-2">
+          국내: 종목코드.KS (코스피) / 종목코드.KQ (코스닥) · 해외: AAPL, TSLA 등
+        </p>
 
         <div className="grid grid-cols-2 gap-3">
           <div>

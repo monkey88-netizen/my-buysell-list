@@ -2,9 +2,20 @@ import Link from 'next/link'
 import { Trade } from '@/types/trade'
 import { formatPrice, formatDate, calcProfitLoss, statusLabel, statusColor } from '@/lib/utils'
 
-export default function TradeCard({ trade }: { trade: Trade }) {
+interface TradeCardProps {
+  trade: Trade
+  currentPrice?: number | null
+}
+
+export default function TradeCard({ trade, currentPrice }: TradeCardProps) {
   const pl = calcProfitLoss(trade.entry_price, trade.exit_price, trade.quantity)
   const isProfit = pl ? pl.amount >= 0 : null
+
+  const currentPl =
+    trade.status === 'holding' && currentPrice && trade.quantity
+      ? calcProfitLoss(trade.entry_price, currentPrice, trade.quantity)
+      : null
+  const isCurrentProfit = currentPl ? currentPl.amount >= 0 : null
 
   return (
     <Link href={`/trade/${trade.id}`}>
@@ -44,8 +55,31 @@ export default function TradeCard({ trade }: { trade: Trade }) {
               <p className="font-medium text-gray-800">{formatPrice(trade.exit_price)}</p>
             </div>
           )}
+          {currentPrice && trade.status === 'holding' && (
+            <div>
+              <p className="text-gray-400 text-xs mb-0.5">현재가</p>
+              <p className="font-medium text-indigo-600">{formatPrice(currentPrice)}</p>
+            </div>
+          )}
         </div>
 
+        {/* 보유중 실시간 수익률 */}
+        {currentPl !== null && (
+          <div
+            className={`mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-sm font-semibold ${
+              isCurrentProfit ? 'text-green-600' : 'text-red-500'
+            }`}
+          >
+            <span>현재 손익</span>
+            <span>
+              {isCurrentProfit ? '+' : ''}
+              {currentPl.amount.toLocaleString('ko-KR')}원 ({isCurrentProfit ? '+' : ''}
+              {currentPl.pct.toFixed(2)}%)
+            </span>
+          </div>
+        )}
+
+        {/* 확정 손익 (매도/손절 완료) */}
         {pl !== null && (
           <div
             className={`mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-sm font-semibold ${
