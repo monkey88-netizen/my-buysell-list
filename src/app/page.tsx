@@ -8,16 +8,22 @@ export const revalidate = 0
 
 async function fetchCurrentPrices(tickers: string[]): Promise<Record<string, number | null>> {
   if (tickers.length === 0) return {}
-  try {
-    const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-    const res = await fetch(`${base}/api/prices?symbols=${tickers.join(',')}`, {
-      next: { revalidate: 300 },
+  const prices: Record<string, number | null> = {}
+  await Promise.all(
+    tickers.map(async (symbol) => {
+      try {
+        const res = await fetch(
+          `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`,
+          { headers: { 'User-Agent': 'Mozilla/5.0' }, next: { revalidate: 300 } }
+        )
+        const data = await res.json()
+        prices[symbol] = data?.chart?.result?.[0]?.meta?.regularMarketPrice ?? null
+      } catch {
+        prices[symbol] = null
+      }
     })
-    if (!res.ok) return {}
-    return res.json()
-  } catch {
-    return {}
-  }
+  )
+  return prices
 }
 
 export default async function HomePage() {
