@@ -6,26 +6,6 @@ import StatsBar from '@/components/StatsBar'
 
 export const revalidate = 0
 
-async function fetchCurrentPrices(tickers: string[]): Promise<Record<string, number | null>> {
-  if (tickers.length === 0) return {}
-  const prices: Record<string, number | null> = {}
-  await Promise.all(
-    tickers.map(async (symbol) => {
-      try {
-        const res = await fetch(
-          `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`,
-          { headers: { 'User-Agent': 'Mozilla/5.0' }, next: { revalidate: 300 } }
-        )
-        const data = await res.json()
-        prices[symbol] = data?.chart?.result?.[0]?.meta?.regularMarketPrice ?? null
-      } catch {
-        prices[symbol] = null
-      }
-    })
-  )
-  return prices
-}
-
 export default async function HomePage() {
   const { data: trades, error } = await supabase
     .from('trades')
@@ -33,12 +13,6 @@ export default async function HomePage() {
     .order('trade_date', { ascending: false })
 
   const tradeList: Trade[] = trades ?? []
-
-  const holdingTickers = tradeList
-    .filter((t) => t.status === 'holding' && t.ticker)
-    .map((t) => t.ticker!)
-
-  const currentPrices = await fetchCurrentPrices([...new Set(holdingTickers)])
 
   return (
     <div className="max-w-lg mx-auto px-4 pb-24">
@@ -66,11 +40,7 @@ export default async function HomePage() {
       ) : (
         <div className="space-y-3">
           {tradeList.map((trade) => (
-            <TradeCard
-              key={trade.id}
-              trade={trade}
-              currentPrice={trade.ticker ? (currentPrices[trade.ticker] ?? null) : null}
-            />
+            <TradeCard key={trade.id} trade={trade} />
           ))}
         </div>
       )}
