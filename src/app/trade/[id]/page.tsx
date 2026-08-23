@@ -103,7 +103,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
           <div className="space-y-2">
             {trade.chart_images.map((url, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={url} alt={`차트 ${i + 1}`} className="w-full rounded-xl border border-gray-100" />
+              <img key={i} src={`/api/image?url=${encodeURIComponent(url)}`} alt={`차트 ${i + 1}`} className="w-full rounded-xl border border-gray-100" />
             ))}
           </div>
         </div>
