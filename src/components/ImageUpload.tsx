@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
+import ChartImage from './ChartImage'
 
 interface ImageUploadProps {
   images: string[]
@@ -45,12 +46,7 @@ export default function ImageUpload({ images, onChange }: ImageUploadProps) {
         <div className="space-y-2">
           {images.map((url) => (
             <div key={url} className="relative rounded-xl overflow-hidden bg-gray-100">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/api/image?url=${encodeURIComponent(url)}`}
-                alt="차트"
-                className="w-full rounded-xl"
-              />
+              <ChartImage url={url} />
               <button
                 type="button"
                 onClick={() => handleRemove(url)}

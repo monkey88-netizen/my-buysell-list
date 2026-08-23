@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import ChartImage from '@/components/ChartImage'
 import { supabase } from '@/lib/supabase'
 import { Trade } from '@/types/trade'
 import { formatPrice, formatDate, calcProfitLoss, statusLabel, statusColor } from '@/lib/utils'
@@ -102,8 +103,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
           <h2 className="font-semibold text-gray-700 text-sm mb-3">차트 이미지</h2>
           <div className="space-y-2">
             {trade.chart_images.map((url, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={`/api/image?url=${encodeURIComponent(url)}`} alt={`차트 ${i + 1}`} className="w-full rounded-xl border border-gray-100" />
+              <ChartImage key={i} url={url} />
             ))}
           </div>
         </div>
