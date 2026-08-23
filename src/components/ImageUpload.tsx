@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
 
 interface ImageUploadProps {
@@ -44,8 +45,7 @@ export default function ImageUpload({ images, onChange }: ImageUploadProps) {
         <div className="grid grid-cols-2 gap-2">
           {images.map((url) => (
             <div key={url} className="relative rounded-xl overflow-hidden aspect-video bg-gray-100">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt="차트" className="w-full h-full object-cover" />
+              <Image src={url} alt="차트" fill className="object-cover" />
               <button
                 type="button"
                 onClick={() => handleRemove(url)}

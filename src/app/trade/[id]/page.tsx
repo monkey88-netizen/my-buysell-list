@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { Trade } from '@/types/trade'
@@ -102,13 +103,9 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
           <h2 className="font-semibold text-gray-700 text-sm mb-3">차트 이미지</h2>
           <div className="space-y-2">
             {trade.chart_images.map((url, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={i}
-                src={url}
-                alt={`차트 ${i + 1}`}
-                className="w-full rounded-xl border border-gray-100"
-              />
+              <div key={i} className="relative w-full aspect-video rounded-xl overflow-hidden border border-gray-100">
+                <Image src={url} alt={`차트 ${i + 1}`} fill className="object-contain" />
+              </div>
             ))}
           </div>
         </div>
