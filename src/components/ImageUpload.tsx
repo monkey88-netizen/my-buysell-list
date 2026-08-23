@@ -46,7 +46,20 @@ export default function ImageUpload({ images, onChange }: ImageUploadProps) {
           {images.map((url) => (
             <div key={url} className="relative rounded-xl overflow-hidden bg-gray-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt="차트" className="w-full rounded-xl" />
+              <img
+                src={url}
+                alt="차트"
+                className="w-full rounded-xl"
+                onError={(e) => console.error('Image load error:', url, e)}
+              />
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-xs text-indigo-500 underline p-1 truncate"
+              >
+                이미지 직접 열기
+              </a>
               <button
                 type="button"
                 onClick={() => handleRemove(url)}
