@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { Trade, TradeFormData, TradeStatus } from '@/types/trade'
+import ImageUpload from './ImageUpload'
 
 interface TradeFormProps {
   initialData?: Trade
@@ -47,6 +48,9 @@ export default function TradeForm({ initialData, mode }: TradeFormProps) {
         }
       : defaultForm
   )
+  const [chartImages, setChartImages] = useState<string[]>(
+    initialData?.chart_images ?? []
+  )
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -77,6 +81,7 @@ export default function TradeForm({ initialData, mode }: TradeFormProps) {
       buy_reason: form.buy_reason.trim(),
       exit_reason: form.exit_reason.trim() || null,
       memo: form.memo.trim() || null,
+      chart_images: chartImages,
     }
 
     let err
@@ -190,6 +195,12 @@ export default function TradeForm({ initialData, mode }: TradeFormProps) {
             onChange={(e) => set('target_price', e.target.value)}
           />
         </div>
+      </section>
+
+      {/* 차트 이미지 */}
+      <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 space-y-3">
+        <h2 className="font-semibold text-gray-700 text-sm">차트 이미지</h2>
+        <ImageUpload images={chartImages} onChange={setChartImages} />
       </section>
 
       {/* 매수 이유 */}

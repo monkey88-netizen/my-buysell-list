@@ -16,6 +16,7 @@ export interface Trade {
   buy_reason: string
   exit_reason: string | null
   memo: string | null
+  chart_images: string[] | null
 }
 
 export interface TradeFormData {

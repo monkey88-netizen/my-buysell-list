@@ -96,6 +96,24 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
         )}
       </div>
 
+      {/* 차트 이미지 */}
+      {trade.chart_images && trade.chart_images.length > 0 && (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-4">
+          <h2 className="font-semibold text-gray-700 text-sm mb-3">차트 이미지</h2>
+          <div className="space-y-2">
+            {trade.chart_images.map((url, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={i}
+                src={url}
+                alt={`차트 ${i + 1}`}
+                className="w-full rounded-xl border border-gray-100"
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* 매수 이유 */}
       {trade.buy_reason && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-4">
