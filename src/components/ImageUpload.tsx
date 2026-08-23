@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
 
 interface ImageUploadProps {
@@ -21,7 +20,9 @@ export default function ImageUpload({ images, onChange }: ImageUploadProps) {
     for (const file of Array.from(files)) {
       const ext = file.name.split('.').pop()
       const path = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
-      const { error } = await supabase.storage.from('charts').upload(path, file)
+      const { error } = await supabase.storage.from('charts').upload(path, file, {
+        contentType: file.type,
+      })
       if (!error) {
         const { data } = supabase.storage.from('charts').getPublicUrl(path)
         newUrls.push(data.publicUrl)
@@ -40,16 +41,16 @@ export default function ImageUpload({ images, onChange }: ImageUploadProps) {
 
   return (
     <div className="space-y-3">
-      {/* 업로드된 이미지 미리보기 */}
       {images.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-2">
           {images.map((url) => (
-            <div key={url} className="relative rounded-xl overflow-hidden aspect-video bg-gray-100">
-              <Image src={url} alt="차트" fill className="object-cover" />
+            <div key={url} className="relative rounded-xl overflow-hidden bg-gray-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt="차트" className="w-full rounded-xl" />
               <button
                 type="button"
                 onClick={() => handleRemove(url)}
-                className="absolute top-1 right-1 bg-black/50 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs"
+                className="absolute top-2 right-2 bg-black/50 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm"
               >
                 ✕
               </button>
@@ -58,7 +59,6 @@ export default function ImageUpload({ images, onChange }: ImageUploadProps) {
         </div>
       )}
 
-      {/* 업로드 버튼 */}
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
